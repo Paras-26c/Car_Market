@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+{% if brandName %}
+    {{ brandName }}
+{% else %}
+    Car Hub Market
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Inline CSS styles -->
+<style>
+    /* General body and container styles */
+    body {
+        font-family: 'Arial', sans-serif;
+        background-color: #f9f9f9;
+    }
+
+    .container {
+        background-color: white;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    /* Font and header styles */
+    h1, h2 {
+        font-family: 'Roboto', sans-serif;
+        font-weight: 700;
+        color: #333;
+    }
+
+    p {
+        font-family: 'Verdana', sans-serif;
+        color: #555;
+        font-size: 1.1rem;
+    }
+
+    /* Button styles */
+    .btn-group .btn {
+        background-color: #007bff;
+        color: white;
+        border-radius: 5px;
+        font-size: 1rem;
+        margin: 5px;
+        padding: 10px 15px;
+    }
+
+    .btn-group .btn:hover, .btn-group .btn.active {
+        background-color: #0056b3;
+        color: white;
+    }
+
+    /* Card and image styles */
+    .card {
+        border: 1px solid #e1e1e1;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-title a {
+        text-decoration: none;
+        color: #007bff;
+    }
+
+    .card-title a:hover {
+        text-decoration: underline;
+    }
+
+    .card-img-top {
+        height: 200px;
+        object-fit: cover;
+    }
+
+    /* Alert message style */
+    .alert {
+        font-family: 'Arial', sans-serif;
+        font-size: 1.1rem;
+        border-radius: 5px;
+    }
+</style>
+
+<!-- Page content -->
+<div class="container">
+    <div>
+        {% if messages %}
+        {% for message in messages %}
+        <div style="width: 50%; margin: auto;" class="alert alert-danger alert-{{ message.tags }} text-center" role="alert">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="d-flex justify-content-center flex-wrap pt-3 align-items-center mb-3">
+        <div class="col-12">
+            <h1 class="h2 text-center">Welcome to Car Market</h1>
+            <p>
+                Discover a world of automotive excellence at Car Hub Market, your one-stop destination for premium cars.
+                Explore a curated collection of top-notch brands and find the perfect vehicle that matches your style and preferences.
+            </p>
+            <p>
+                Whether you're in search of luxury, performance, or reliability, our extensive inventory has something for everyone.
+                Our commitment to quality and customer satisfaction ensures a seamless car-buying experience. Start your journey with Car Hub Market today!
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Brand filter buttons -->
+<div class="container">
+    <h2 class="text-center">Brand Filter</h2>
+    <div class="btn-group d-flex justify-content-center">
+        <a class="btn btn-primary text-decoration-none" href="{% url 'home' %}">All Brands</a>
+        {% for brand in brands %}
+        <a class="btn btn-primary text-decoration-none" href="{% url 'brands_filter' brand.name %}">{{ brand.name }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Displaying cars -->
+<div class="container">
+    <div class="row">
+        <div class="col-md-12">
+            {% if cars.exists %}
+            {% if cars|length > 1 %}
+            <h2 class="text-center">{{ cars|length }} Cars Found</h2>
+            {% else %}
+            <h2 class="text-center">{{ cars|length }} Car Found</h2>
+            {% endif %}
+            {% else %}
+            <h2 class="text-center">No Cars Found</h2>
+            {% endif %}
+
+            <div class="row justify-content-center">
+                {% for car in cars %}
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        {% if car.image %}
+                        <img class="card-img-top" src="{{ car.image.url }}" alt="{{ car.name }}">
+                        {% else %}
+                        <img class="card-img-top" alt="No Image Available">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a class="text-decoration-none" href="{% url 'car_detail' car.id %}">{{ car.name }}</a>
+                            </h5>
+                            <p class="card-text">{{ car.description|truncatewords:15 }}</p>
+                            <p class="card-text">Price: INR {{ car.price }}</p>
+                            <p class="card-text">Brand: {{ car.brand.name }}</p>
+                            <div class="text-center">
+                                <a href="{% url 'car_detail' car.id %}" class="btn btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Handle active state of buttons in the brand filter
+    var btnContainer = document.querySelector(".btn-group");
+    var btns = btnContainer.getElementsByClassName("btn");
+    for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener("click", function () {
+            var current = document.querySelector(".btn.active");
+            if (current) {
+                current.classList.remove("active");
+            }
+            this.classList.add("active");
+        });
+    }
+</script>
+
+{% endblock %}
